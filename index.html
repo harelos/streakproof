@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#141210">
+<title>Streakproof — Quit & Stay Clean</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#141210;--p1:#1D1A15;--p2:#242019;--line:#2E2A22;--ink:#F2EDE4;--mut:#9C9585;--dim:#6B655A;--gold:#E8A33D;--green:#4FB477;--red:#D4725C}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:var(--ink);font-family:'Space Grotesk',system-ui,sans-serif;min-height:100vh;min-height:100dvh}
+.wrap{max-width:440px;margin:0 auto;padding:24px 20px 40px}
+.mono{font-family:'Space Mono',monospace;font-variant-numeric:tabular-nums}
+.eyebrow{font-family:'Space Mono',monospace;font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--dim)}
+h1{font-size:26px;font-weight:700;letter-spacing:-.02em}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:15px;border:none;border-radius:10px;font-family:'Space Grotesk',sans-serif;font-size:15px;font-weight:500;cursor:pointer;transition:transform .12s ease-out}
+.btn:active{transform:scale(.98)}
+.btn-gold{background:var(--gold);color:#141210;font-weight:700}
+.btn-ghost{background:var(--p2);color:var(--ink);border:1px solid var(--line)}
+.btn-danger{background:transparent;color:var(--red);border:1px solid var(--line);font-size:13px;padding:11px}
+.card{background:var(--p1);border:1px solid var(--line);border-radius:14px;padding:18px}
+input{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:13px 14px;color:var(--ink);font-family:'Space Grotesk',sans-serif;font-size:15px;outline:none}
+input:focus{border-color:var(--gold)}
+label{display:block;font-size:12px;color:var(--mut);margin:16px 0 7px;font-weight:500}
+.odo{font-family:'Space Mono',monospace;font-variant-numeric:tabular-nums;font-size:52px;font-weight:700;color:var(--green);letter-spacing:-.03em;line-height:1}
+.tunit{font-family:'Space Mono',monospace;font-variant-numeric:tabular-nums;text-align:center}
+.tunit b{display:block;font-size:30px;font-weight:700;color:var(--ink)}
+.tunit span{font-size:9px;letter-spacing:.15em;color:var(--dim);text-transform:uppercase}
+.ms{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--line)}
+.ms:last-child{border-bottom:none}
+.msdot{width:22px;height:22px;border-radius:50%;border:2px solid var(--line);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:11px}
+.msdot.done{border-color:var(--green);background:var(--green);color:#141210}
+.overlay{position:fixed;inset:0;background:var(--bg);z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:32px;text-align:center}
+.bcirc{width:180px;height:180px;border-radius:50%;border:2px solid var(--gold);display:flex;align-items:center;justify-content:center;transition:transform 3.9s ease-in-out;margin:30px 0}
+@media (prefers-reduced-motion:reduce){.bcirc{transition:none}}
+.toast{position:fixed;bottom:28px;left:50%;transform:translateX(-50%);background:var(--p2);border:1px solid var(--green);color:var(--green);padding:10px 20px;border-radius:10px;font-family:'Space Mono',monospace;font-size:12px;z-index:200;letter-spacing:.05em}
+.hidden{display:none!important}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:var(--p1);border:1px solid var(--line);border-radius:12px;padding:13px;text-align:center}
+.stat b{font-family:'Space Mono',monospace;font-size:22px;color:var(--gold);display:block}
+.stat span{font-size:9px;letter-spacing:.14em;color:var(--dim);text-transform:uppercase}
+.chips{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0 2px}
+.chip{padding:7px 12px;border-radius:20px;border:1px solid var(--line);background:var(--p1);color:var(--mut);font-size:12.5px;cursor:pointer;font-weight:500}
+.chip.on{border-color:var(--gold);color:var(--gold);background:rgba(232,163,61,.1)}
+.gopro{background:none;border:1px solid var(--gold);color:var(--gold);font-family:'Space Mono',monospace;font-size:10px;letter-spacing:.08em;padding:5px 10px;border-radius:20px;cursor:pointer}
+.sos-step{max-width:340px}
+.sos-prompt{font-size:19px;font-weight:700;line-height:1.3;margin:16px 0}
+.trg{display:flex;justify-content:space-between;font-size:13px;padding:8px 0;border-bottom:1px solid var(--line)}
+.trg:last-child{border:none}
+</style>
+<link rel="manifest" href="manifest.json">
+<script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js")</script>
+</head>
+<body>
+<div class="wrap">
+
+<!-- SETUP -->
+<div id="setup" class="hidden">
+  <div class="eyebrow">STREAKPROOF / SETUP</div>
+  <h1 style="margin:10px 0 6px">What are you quitting?</h1>
+  <p style="color:var(--mut);font-size:14px;line-height:1.55;margin-bottom:8px">One habit. A live clean streak. The money it was costing you, ticking back into your pocket.</p>
+  <label>I'm quitting</label>
+  <input id="s-what" placeholder="vaping, sugar, alcohol, scrolling...">
+  <label>It costs me roughly (per day, $)</label>
+  <input id="s-cost" type="number" inputmode="decimal" placeholder="8">
+  <div style="height:22px"></div>
+  <button class="btn btn-gold" onclick="startQuit()">Start the clock →</button>
+  <p style="color:var(--dim);font-size:11.5px;margin-top:14px;text-align:center">Costs nothing? Enter 0 — the streak still counts.</p>
+</div>
+
+<!-- HOME -->
+<div id="home" class="hidden">
+  <div style="display:flex;justify-content:space-between;align-items:center">
+    <div class="eyebrow">STREAKPROOF</div>
+    <div style="display:flex;gap:8px;align-items:center">
+      <button class="gopro hidden" id="goPro" onclick="Billing.openPaywall('header')">GO PRO</button>
+      <button onclick="resetAll()" style="background:none;border:none;color:var(--dim);font-size:11px;cursor:pointer;font-family:'Space Mono',monospace">RESET</button>
+    </div>
+  </div>
+
+  <div class="chips" id="chips"></div>
+
+  <h1 style="margin:6px 0 2px">Free from <span id="h-what" style="color:var(--gold)"></span></h1>
+  <p style="color:var(--mut);font-size:13px" id="h-since"></p>
+
+  <div class="card" style="margin-top:16px">
+    <div class="eyebrow" style="color:var(--mut)">CLEAN FOR</div>
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:12px">
+      <div class="tunit"><b id="t-d">0</b><span>days</span></div>
+      <div class="tunit"><b id="t-h">0</b><span>hrs</span></div>
+      <div class="tunit"><b id="t-m">0</b><span>min</span></div>
+      <div class="tunit"><b id="t-s">0</b><span>sec</span></div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:10px;text-align:center" id="moneycard">
+    <div class="eyebrow" style="color:var(--mut)">MONEY BACK IN YOUR POCKET</div>
+    <div class="odo" style="margin-top:10px" id="t-money">$0.00</div>
+  </div>
+
+  <div class="row2" style="margin-top:10px">
+    <div class="stat"><b id="st-urges">0</b><span>urges beaten</span></div>
+    <div class="stat"><b id="st-attempts">1</b><span>attempt</span></div>
+  </div>
+
+  <div style="height:16px"></div>
+  <button class="btn btn-gold" onclick="openSOS()">Craving hitting? Open SOS</button>
+  <p style="color:var(--dim);font-size:11.5px;margin:10px 0 12px;text-align:center" id="sos-tag">Ride the wave. Most cravings die in under 3 minutes.</p>
+  <button onclick="shareStreak()" style="background:none;border:1px solid var(--line);color:var(--mut);width:100%;padding:11px;border-radius:10px;font-family:inherit;font-size:13px;cursor:pointer;margin-bottom:18px">Share my streak ↗</button>
+
+  <!-- trigger insights (Pro) -->
+  <div class="card hidden" id="trgcard" style="margin-bottom:10px">
+    <div class="eyebrow" style="color:var(--mut);margin-bottom:6px">YOUR TOP TRIGGERS</div>
+    <div id="trglist"></div>
+  </div>
+
+  <div class="card">
+    <div class="eyebrow" style="color:var(--mut);margin-bottom:6px">MILESTONES</div>
+    <div id="milestones"></div>
+  </div>
+
+  <div style="height:18px"></div>
+  <button class="btn btn-danger" onclick="relapse()">I slipped — restart the clock</button>
+</div>
+
+<!-- SOS OVERLAY -->
+<div id="sos" class="overlay hidden">
+  <div id="sos-body" class="sos-step"></div>
+</div>
+
+</div>
+<script>
+const store={m:{},get(k,d){try{const v=localStorage.getItem('sp_'+k);return v!==null?JSON.parse(v):d}catch(e){return k in this.m?this.m[k]:d}},set(k,v){try{localStorage.setItem('sp_'+k,JSON.stringify(v))}catch(e){this.m[k]=v}}};
+const MS=[{d:1,l:'24 hours'},{d:3,l:'3 days — the hardest wall'},{d:7,l:'1 week'},{d:14,l:'2 weeks'},{d:30,l:'1 month'},{d:90,l:'90 days — new baseline'},{d:365,l:'1 year'}];
+const DISTRACT=['Drink a full glass of cold water, slowly.','Step outside. Name 5 things you can see.','Do 10 push-ups or 20 jumping jacks.','Text someone "thinking of you" — no reason.','Wash your face with cold water.','Put on one song and do nothing but listen.'];
+let quits=store.get('quits',null),ai=store.get('ai',0),triggers=store.get('triggers',[]),tick=null,sosT=null,sosP=null;
+// migrate legacy single-state
+if(!quits){const old=store.get('state',null);quits=old?[old]:[];store.set('quits',quits)}
+function isPro(){return window.Billing?Billing.isPro():false}
+function cur(){return quits[ai]}
+function save(){store.set('quits',quits);store.set('ai',ai);store.set('triggers',triggers)}
+
+function load(){if(quits.length){show()}else{document.getElementById('setup').classList.remove('hidden')}}
+function startQuit(){
+  const what=document.getElementById('s-what').value.trim();const cost=parseFloat(document.getElementById('s-cost').value)||0;
+  if(!what){document.getElementById('s-what').style.borderColor='#D4725C';return}
+  if(quits.length>=1 && !isPro()){Billing.openPaywall('multi-quit');return}
+  quits.push({what,cost,start:Date.now(),urges:0,attempts:1});ai=quits.length-1;save();
+  document.getElementById('setup').classList.add('hidden');show();
+}
+function newQuit(){if(quits.length>=1&&!isPro()){Billing.openPaywall('multi-quit');return}document.getElementById('home').classList.add('hidden');document.getElementById('s-what').value='';document.getElementById('s-cost').value='';document.getElementById('setup').classList.remove('hidden')}
+function selectQuit(i){ai=i;save();show()}
+function show(){
+  document.getElementById('setup').classList.add('hidden');document.getElementById('home').classList.remove('hidden');
+  const c=cur();
+  document.getElementById('h-what').textContent=c.what;
+  document.getElementById('h-since').textContent='Since '+new Date(c.start).toLocaleDateString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
+  document.getElementById('st-urges').textContent=c.urges;document.getElementById('st-attempts').textContent=c.attempts;
+  document.getElementById('moneycard').classList.toggle('hidden',c.cost<=0);
+  // chips
+  const chips=quits.map((q,i)=>`<div class="chip ${i===ai?'on':''}" onclick="selectQuit(${i})">${esc(q.what)}</div>`).join('')+`<div class="chip" onclick="newQuit()">+ quit${isPro()?'':' 🔒'}</div>`;
+  document.getElementById('chips').innerHTML=chips;
+  renderTriggers();renderMS();update();clearInterval(tick);tick=setInterval(update,1000);syncPro();
+}
+function syncPro(){document.getElementById('goPro').classList.toggle('hidden',isPro())}
+function update(){
+  const c=cur(),el=Date.now()-c.start,sec=Math.floor(el/1000);
+  document.getElementById('t-d').textContent=Math.floor(sec/86400);
+  document.getElementById('t-h').textContent=Math.floor(sec%86400/3600);
+  document.getElementById('t-m').textContent=Math.floor(sec%3600/60);
+  document.getElementById('t-s').textContent=sec%60;
+  if(c.cost>0)document.getElementById('t-money').textContent='$'+(c.cost*(el/86400000)).toFixed(2);
+  renderMS(Math.floor(el/86400000));
+}
+function renderMS(days){if(days===undefined)days=Math.floor((Date.now()-cur().start)/86400000);
+  document.getElementById('milestones').innerHTML=MS.map(m=>{const done=days>=m.d;return `<div class="ms"><div class="msdot ${done?'done':''}">${done?'✓':''}</div><div style="font-size:13.5px;color:${done?'var(--ink)':'var(--mut)'}">${m.l}</div></div>`}).join('');
+}
+function renderTriggers(){
+  const card=document.getElementById('trgcard');
+  if(!isPro()||!triggers.length){card.classList.add('hidden');return}
+  const by={};triggers.forEach(t=>by[t.t]=(by[t.t]||0)+1);
+  const top=Object.entries(by).sort((a,b)=>b[1]-a[1]).slice(0,5);
+  document.getElementById('trglist').innerHTML=top.map(([t,n])=>`<div class="trg"><span>${esc(t)}</span><span class="mono" style="color:var(--gold)">${n}×</span></div>`).join('');
+  card.classList.remove('hidden');
+}
+
+// ---- Craving SOS Toolkit ----
+function openSOS(){document.getElementById('sos').classList.remove('hidden');isPro()?sosToolkit():sosBasic()}
+function closeSOS(){clearInterval(sosT);clearInterval(sosP);document.getElementById('sos').classList.add('hidden')}
+function beatUrge(){const c=cur();c.urges++;save();document.getElementById('st-urges').textContent=c.urges;toast('URGE BEATEN · +1')}
+function sosBasic(){
+  const b=document.getElementById('sos-body');let remain=60,pi=0;const ph=['INHALE','HOLD','EXHALE','HOLD'];
+  b.innerHTML=`<div class="eyebrow">SOS / BOX BREATHING</div><div class="bcirc" id="bc"><span class="mono" id="bp" style="font-size:15px;color:var(--gold)">READY</span></div><div class="mono" id="bcn" style="font-size:13px;color:var(--mut)">60s</div><div style="height:18px"></div><button class="btn btn-gold" style="max-width:260px;margin:0 auto 8px" onclick="Billing.openPaywall('sos')">Unlock full Craving SOS Toolkit</button><button class="btn btn-ghost" style="max-width:220px;margin:0 auto" onclick="closeSOS()">Close</button>`;
+  const bc=document.getElementById('bc'),bp=document.getElementById('bp'),bcn=document.getElementById('bcn');
+  const step=()=>{bp.textContent=ph[pi];bc.style.transform=pi===0?'scale(1.35)':pi===2?'scale(1)':bc.style.transform;pi=(pi+1)%4};
+  step();sosP=setInterval(step,4000);sosT=setInterval(()=>{remain--;bcn.textContent=remain+'s';if(remain<=0){clearInterval(sosT);clearInterval(sosP);beatUrge()}},1000);
+}
+function sosToolkit(){
+  // step 1: ride the wave (5 min countdown + breathing)
+  let stage=0;
+  const render=()=>{const b=document.getElementById('sos-body');
+    if(stage===0){let remain=300,pi=0;const ph=['INHALE','HOLD','EXHALE','HOLD'];
+      b.innerHTML=`<div class="eyebrow" style="color:var(--gold)">CRAVING SOS · RIDE THE WAVE</div><div class="bcirc" id="bc"><span class="mono" id="bp" style="font-size:15px;color:var(--gold)">INHALE</span></div><div class="mono" id="bcn" style="font-size:15px;color:var(--ink)">5:00</div><p style="color:var(--mut);font-size:13px;margin-top:14px">A craving is a wave. It peaks and it falls. Breathe with the circle and watch it pass.</p><div style="height:16px"></div><button class="btn btn-gold" style="max-width:260px;margin:0 auto 8px" onclick="window._sosNext()">I made it — next</button><button class="btn btn-ghost" style="max-width:220px;margin:0 auto" onclick="closeSOS()">I'm okay, close</button>`;
+      const bc=document.getElementById('bc'),bp=document.getElementById('bp'),bcn=document.getElementById('bcn');
+      const bstep=()=>{bp.textContent=ph[pi];bc.style.transform=pi===0?'scale(1.35)':pi===2?'scale(1)':bc.style.transform;pi=(pi+1)%4};
+      bstep();sosP=setInterval(bstep,4000);
+      sosT=setInterval(()=>{remain--;bcn.textContent=Math.floor(remain/60)+':'+String(remain%60).padStart(2,'0');if(remain<=0){clearInterval(sosT)}},1000);
+    } else if(stage===1){clearInterval(sosT);clearInterval(sosP);
+      const d=DISTRACT[Math.floor((Date.now()/1000)%DISTRACT.length)];
+      b.innerHTML=`<div class="eyebrow" style="color:var(--gold)">CRAVING SOS · DISTRACT</div><div class="sos-prompt">${d}</div><p style="color:var(--mut);font-size:13px">Do it now. Two minutes of doing something beats two minutes of fighting.</p><div style="height:18px"></div><button class="btn btn-gold" style="max-width:260px;margin:0 auto" onclick="window._sosNext()">Done — next</button>`;
+    } else {
+      const opts=['Stress','Boredom','After a meal','Social / people','Tired','Alone','Alcohol','Habit / autopilot'];
+      b.innerHTML=`<div class="eyebrow" style="color:var(--gold)">CRAVING SOS · LOG THE TRIGGER</div><p style="color:var(--mut);font-size:13.5px;margin:12px 0">What set this craving off? Tap one — it builds your trigger map.</p><div class="chips" style="justify-content:center">${opts.map(o=>`<div class="chip" onclick="window._sosLog('${o}')">${o}</div>`).join('')}</div><div style="height:16px"></div><button class="btn btn-ghost" style="max-width:220px;margin:0 auto" onclick="window._sosDone()">Skip</button>`;
+    }};
+  window._sosNext=()=>{stage++;render()};
+  window._sosLog=(t)=>{triggers.push({t,at:Date.now()});save();window._sosDone()};
+  window._sosDone=()=>{beatUrge();closeSOS();renderTriggers();if(typeof GK!=='undefined')GK.win()};
+  render();
+}
+function relapse(){if(!confirm('Restart this clock? Your attempts and urges-beaten stay — slips are part of quitting.'))return;const c=cur();c.start=Date.now();c.attempts++;save();show();toast('CLOCK RESTARTED · ATTEMPT '+c.attempts)}
+function resetAll(){if(!confirm('Delete THIS quit and its clock?'))return;quits.splice(ai,1);ai=0;save();if(!quits.length){location.reload()}else show()}
+function esc(s){const d=document.createElement('div');d.textContent=s;return d.innerHTML}
+function toast(msg){const t=document.createElement('div');t.className='toast';t.textContent=msg;document.body.appendChild(t);setTimeout(()=>t.remove(),2200)}
+// ---- Share the streak (social proof loop) ----
+const STORE='https://play.google.com/store/apps/details?id=com.tigerbrandsglobal.quitkit';
+function shareStreak(){const c=cur();if(!c)return;const days=Math.floor((Date.now()-c.start)/86400000);
+  const txt=days+' day'+(days===1?'':'s')+' free from '+c.what+'. Staying clean with Streakproof.';
+  if(navigator.share){navigator.share({title:'Streakproof',text:txt,url:STORE}).catch(()=>{})}
+  else{navigator.clipboard.writeText(txt+' '+STORE).then(()=>toast('COPIED — SHARE IT')).catch(()=>toast('SHARE: '+STORE))}}
+document.addEventListener('streakproof-pro-changed',()=>{if(quits.length){show()}});
+load();
+</script>
+<script src="billing.js"></script>
+</body>
+</html>
